@@ -1,0 +1,453 @@
+<html>
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>For Someone Special ❤️</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.11.4/gsap.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+        body {
+            margin: 0;
+            overflow: hidden;
+            font-family: 'Inter', sans-serif;
+            height: 100vh;
+            touch-action: manipulation;
+            background: linear-gradient(135deg, #ffcccc, #ff6666);
+        }
+
+        #app {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+        }
+
+        #content {
+            position: relative;
+            z-index: 10;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        .step {
+            position: absolute;
+            width: 100%;
+            max-width: 800px;
+            padding: 40px;
+            background: rgba(255, 255, 255, 0.509);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+            pointer-events: none;
+        }
+
+        .step.active {
+            opacity: 1;
+            transform: translateY(0);
+            pointer-events: all;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #ec4899, #f43f5e);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 50px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 20px;
+            box-shadow: 0 4px 15px rgba(236, 72, 153, 0.3);
+            transition: all 0.3s ease;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(236, 72, 153, 0.4);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .text-gradient {
+            background: linear-gradient(135deg, #ec4899, #f43f5e, #f59e0b);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .heart-beat {
+            animation: heartbeat 1.5s ease-in-out infinite;
+        }
+
+        @keyframes heartbeat {
+            0% {
+                transform: scale(1);
+            }
+
+            25% {
+                transform: scale(1.1);
+            }
+
+            50% {
+                transform: scale(1);
+            }
+
+            75% {
+                transform: scale(1.1);
+            }
+
+            100% {
+                transform: scale(1);
+            }
+        }
+
+        .emoji {
+            font-size: 3rem;
+            margin-bottom: 20px;
+            display: inline-block;
+        }
+
+        .poem {
+            font-style: italic;
+            line-height: 1.6;
+            margin: 20px 0;
+        }
+
+        #progress-container {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 80%;
+            max-width: 400px;
+            height: 6px;
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 3px;
+            z-index: 100;
+        }
+
+        #progress-bar {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #ec4899, #f43f5e);
+            border-radius: 3px;
+            transition: width 0.5s ease;
+        }
+
+        #canvas-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+        }
+    </style>
+</head>
+
+<body>
+    <div id="app">
+        <div id="canvas-container"></div>
+
+        <div id="progress-container">
+            <div id="progress-bar"></div>
+        </div>
+
+        <div id="content">
+            <div class="step active" id="step1">
+                <div class="emoji heart-beat">🌹</div>
+                <h1 class="text-4xl md:text-5xl font-bold mb-6 text-gradient">Hey Beautiful</h1>
+                <p class="text-xl text-gray-700 mb-8">I made something just for you...</p>
+                <button class="btn" id="start-btn">Let's Begin</button>
+            </div>
+
+            <div class="step" id="step2">
+                <div class="emoji">🌹</div>
+                <h2 class="text-3xl md:text-4xl font-bold mb-6 text-gradient">Happy Rose Day!</h2>
+                <p class="text-lg text-gray-700 mb-6">
+                    On this day of roses, I want you to know how amazing you are. Your beauty blooms like the finest rose, your voice is my favorite melody, and your presence is enough to make my day brighter.
+                </p>
+                <button class="btn" id="next-btn-2">What makes you special?</button>
+            </div>
+
+            <!-- Replaced Step 3: A Poem for You -->
+            <div class="step" id="step3">
+                <div class="emoji">📜</div>
+                <h2 class="text-3xl md:text-4xl font-bold mb-6 text-gradient">A Poem Just for You</h2>
+                <div class="poem text-lg text-gray-700 mb-8">
+                    <p>They say a rose is the most beautiful thing,</p>
+                    <p>But to me, it does not even come close,</p>
+                    <p>When the word beautiful is defined with U,</p>
+                    <p>Cuz while the rose withers away,</p>
+                    <p>Your smile on your chubby cheeks doesn't,</p> 
+                    <p>When i tease you or you are happy,</p>
+                    <br>
+                    <p> I'd choose One honey brown glance from you,</p> 
+                    <p>Over a garden of thousand blooms,</p>
+                    <p>Because while a rose can win over hearts with its blooming reds</p>
+                    <p>I have mine on those honey brown eyes, its the fav of mine</p>
+                    <br>
+                    <p>This msg is just a reminder,</p>
+                    <p>That you are the only one making my life bloom</p>
+                </div>
+                <button class="btn" id="next-btn-3">See Your Virtual Bouquet</button>
+            </div>
+
+            <!-- Replaced Step 4: Virtual Bouquet and Final Wish -->
+            <div class="step" id="step4">
+                <div class="emoji">💐</div>
+                <h2 class="text-3xl md:text-4xl font-bold mb-6 text-gradient">Your Virtual Rose Bouquet</h2>
+                <p class="text-lg text-gray-700 mb-6">
+                    Imagine these roses as a symbol of my love. Each one represents a moment we've shared, a smile we've exchanged, and the endless affection I hold for you.
+                </p>
+                <img src="input_file_0.png" alt="Bouquet of Roses" class="w-full max-w-md rounded-lg shadow-lg mb-6">
+                <p class="text-lg text-gray-700 mb-8">
+                    May your days be filled with joy, laughter, and the beauty of blooming love. May you always know how special you are to me and how lucky I am to have you as my rose.
+                </p>
+                <p class="text-xl font-semibold text-pink-600 mb-8">
+                    Happy Rose Day, my love! 🌹❤️
+                </p>
+                <button class="btn" id="confetti-btn">Celebrate!</button>
+                <p class="mt-8 text-gray-500">Made with ❤️ just for you</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Three.js Flower Background (changed from hearts to flowers)
+        const container = document.getElementById('canvas-container');
+        const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        container.appendChild(renderer.domElement);
+
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+        camera.position.z = 30;
+
+        // Simple Flower Geometry (5 petals)
+        const flowerShape = new THREE.Shape();
+        flowerShape.moveTo(0, 0.5);
+        for (let i = 0; i < 5; i++) {
+            const angle = (i * 72) * Math.PI / 180;
+            flowerShape.lineTo(Math.cos(angle) * 0.5, Math.sin(angle) * 0.5 + 0.5);
+            flowerShape.lineTo(0, 0.5);
+        }
+
+        const extrudeSettings = {
+            depth: 0.5,
+            bevelEnabled: true,
+            bevelSegments: 3,
+            bevelSize: 0.2,
+            bevelThickness: 0.3
+        };
+
+        const flowerGeometry = new THREE.ExtrudeGeometry(flowerShape, extrudeSettings);
+
+        // Create multiple flowers with red colors
+        const flowers = [];
+        const colors = [
+            0xff0000, 0xff3333, 0xff6666, 0xff9999,
+            0xffcccc, 0xffdddd, 0xe91e63, 0xf06292
+        ];
+
+        for (let i = 0; i < 25; i++) {
+            const material = new THREE.MeshPhongMaterial({
+                color: colors[Math.floor(Math.random() * colors.length)],
+                emissive: 0x880000,
+                emissiveIntensity: 0.1,
+                shininess: 100,
+                transparent: true,
+                opacity: 0.9
+            });
+
+            const flower = new THREE.Mesh(flowerGeometry, material);
+
+            // Random position and scale
+            flower.position.x = (Math.random() - 0.5) * 50;
+            flower.position.y = (Math.random() - 0.5) * 50;
+            flower.position.z = (Math.random() - 0.5) * 50;
+
+            const scale = Math.random() * 0.8 + 0.5;
+            flower.scale.set(scale, scale, scale);
+
+            // Random rotation
+            flower.rotation.x = Math.random() * Math.PI;
+            flower.rotation.y = Math.random() * Math.PI;
+
+            // Store animation properties
+            flower.userData = {
+                speedX: Math.random() * 0.02 - 0.01,
+                speedY: Math.random() * 0.02 - 0.01,
+                speedZ: Math.random() * 0.02 - 0.01,
+                rotationSpeedX: Math.random() * 0.01,
+                rotationSpeedY: Math.random() * 0.01,
+                originalX: flower.position.x,
+                originalY: flower.position.y,
+                originalZ: flower.position.z,
+                floatDistance: 2 + Math.random() * 3
+            };
+
+            scene.add(flower);
+            flowers.push(flower);
+        }
+
+        // Add lights
+        const ambientLight = new THREE.AmbientLight(0xffffff, 0.5);
+        scene.add(ambientLight);
+
+        const directionalLight = new THREE.DirectionalLight(0xffffff, 0.8);
+        directionalLight.position.set(1, 1, 1);
+        scene.add(directionalLight);
+
+        // Animation loop
+        function animate() {
+            requestAnimationFrame(animate);
+
+            // Animate flowers
+            flowers.forEach(flower => {
+                // Floating animation
+                const time = Date.now() * 0.001;
+                flower.position.x = flower.userData.originalX + Math.sin(time * flower.userData.speedX * 10) * flower.userData.floatDistance;
+                flower.position.y = flower.userData.originalY + Math.sin(time * flower.userData.speedY * 10) * flower.userData.floatDistance;
+                flower.position.z = flower.userData.originalZ + Math.sin(time * flower.userData.speedZ * 10) * flower.userData.floatDistance;
+
+                // Rotation
+                flower.rotation.x += flower.userData.rotationSpeedX;
+                flower.rotation.y += flower.userData.rotationSpeedY;
+            });
+
+            renderer.render(scene, camera);
+        }
+
+        animate();
+
+        // Handle window resize
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+
+        // Step Navigation
+        let currentStep = 1;
+        const totalSteps = 4;
+
+        function updateProgressBar() {
+            const progress = ((currentStep - 1) / (totalSteps - 1)) * 100;
+            document.getElementById('progress-bar').style.width = `${progress}%`;
+        }
+
+        function showStep(stepNumber) {
+            // Hide all steps
+            document.querySelectorAll('.step').forEach(step => {
+                step.classList.remove('active');
+            });
+
+            // Show current step
+            document.getElementById(`step${stepNumber}`).classList.add('active');
+
+            // Update progress bar
+            updateProgressBar();
+
+            // Special effect for last step
+            if (stepNumber === totalSteps) {
+                document.getElementById('confetti-btn').classList.add('animate-pulse');
+            }
+        }
+
+        // Button event listeners
+        document.getElementById('start-btn').addEventListener('click', () => {
+            currentStep = 2;
+            showStep(currentStep);
+        });
+
+        document.getElementById('next-btn-2').addEventListener('click', () => {
+            currentStep = 3;
+            showStep(currentStep);
+        });
+
+        document.getElementById('next-btn-3').addEventListener('click', () => {
+            currentStep = 4;
+            showStep(currentStep);
+        });
+
+        // Confetti button
+        document.getElementById('confetti-btn').addEventListener('click', () => {
+            // Standard confetti with rose colors
+            confetti({
+                particleCount: 150,
+                spread: 70,
+                origin: { y: 0.6 },
+                colors: ['#ff0000', '#ff69b4', '#ff1493', '#ffc0cb', '#e91e63']
+            });
+
+            // Heart-shaped confetti
+            setTimeout(() => {
+                confetti({
+                    particleCount: 30,
+                    spread: 60,
+                    origin: { y: 0.5 },
+                    shapes: ['heart'],
+                    colors: ['#ff0000', '#ff69b4', '#e91e63']
+                });
+            }, 300);
+
+            // More hearts from different directions
+            setTimeout(() => {
+                confetti({
+                    particleCount: 20,
+                    angle: 60,
+                    spread: 55,
+                    origin: { x: 0 },
+                    shapes: ['heart'],
+                    colors: ['#ff0000', '#ff69b4', '#e91e63']
+                });
+
+                confetti({
+                    particleCount: 20,
+                    angle: 120,
+                    spread: 55,
+                    origin: { x: 1 },
+                    shapes: ['heart'],
+                    colors: ['#ff0000', '#ff69b4', '#e91e63']
+                });
+            }, 600);
+
+            // Make flowers float up from the background
+            flowers.forEach(flower => {
+                gsap.to(flower.position, {
+                    y: flower.position.y - 30,
+                    duration: 3,
+                    ease: "power1.out"
+                });
+
+                gsap.to(flower.material, {
+                    opacity: 0,
+                    duration: 3,
+                    ease: "power1.out"
+                });
+            });
+        });
+
+        // Initialize progress bar
+        updateProgressBar();
+    </script>
+</body>
+
+</html>
